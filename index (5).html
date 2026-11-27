@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA FORUM · 幻光社區 | 現代全息視覺與技術交流論壇</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            aura: {
+              bg: '#ECEEFF',
+              lavender: '#E6E8FA',
+              periwinkle: '#D8E2FF',
+              pink: '#FF8FB1',
+              indigo: '#7B74FF',
+              cyan: '#5CE1E6',
+              ink: '#1E2235',
+              muted: '#5F6685',
+            }
+          },
+          animation: {
+            'float-slow': 'float 7s ease-in-out infinite',
+            'float-medium': 'float 5s ease-in-out infinite 1s',
+            'float-fast': 'float 4s ease-in-out infinite 0.5s',
+            'pulse-glow': 'pulseGlow 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-14px) rotate(2deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.75', transform: 'scale(1)' },
+              '50%': { opacity: '1', transform: 'scale(1.06)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 12% 10%, #DDE5FF 0%, transparent 45%),
+                  radial-gradient(circle at 88% 18%, #F6DDF8 0%, transparent 48%),
+                  radial-gradient(circle at 50% 52%, #E5ECFF 0%, transparent 60%),
+                  radial-gradient(circle at 85% 88%, #DCE6FF 0%, transparent 50%),
+                  #ECEEFF;
+      color: #1E2235;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 玻璃擬態卡片與表面 */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 14px 38px -10px rgba(114, 122, 189, 0.16),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .glass-card-hover {
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-card-hover:hover {
+      background: rgba(255, 255, 255, 0.78);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 44px -12px rgba(123, 116, 255, 0.25),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 16px rgba(114, 122, 189, 0.1);
+    }
+
+    /* 夢幻全息漸變按鈕與文字 */
+    .iridescent-btn {
+      background: linear-gradient(110deg, #FF94B2 0%, #9E8CFF 52%, #68A4FF 100%);
+      box-shadow: 0 10px 24px -6px rgba(142, 124, 255, 0.5),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: all 0.28s ease;
+    }
+    .iridescent-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -6px rgba(142, 124, 255, 0.65);
+    }
+
+    .iridescent-text {
+      background: linear-gradient(95deg, #6889FF 0%, #A97BFF 45%, #FF84AC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .iridescent-banner {
+      background: linear-gradient(120deg, rgba(226, 232, 255, 0.82) 0%, rgba(235, 224, 255, 0.85) 50%, rgba(252, 226, 241, 0.82) 100%);
+      backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* 自定義滾動條 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(230, 232, 250, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(145, 148, 212, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(123, 116, 255, 0.7);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- 全局 Toast 通知容器 (替代 alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- 1. 頂部玻璃擬態導航欄 (用戶中心 + 搜索 + 通知) -->
+  <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3">
+    <nav class="max-w-7xl mx-auto glass-panel rounded-[24px] px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- 品牌 Logo -->
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-2xl iridescent-btn flex items-center justify-center text-white font-black text-lg shadow-md group-hover:scale-105 transition">
+          A
+        </div>
+        <div class="flex flex-col">
+          <span class="font-extrabold tracking-tight text-base sm:text-lg leading-none text-slate-900">AURA FORUM</span>
+          <span class="text-[11px] font-medium text-indigo-500 tracking-wider">幻光智匯社區</span>
+        </div>
+      </a>
+
+      <!-- 主導航連結 (桌面端) -->
+      <div class="hidden lg:flex items-center gap-1.5 bg-white/45 px-2 py-1.5 rounded-full border border-white/70">
+        <button onclick="scrollToSection('hero-section')" class="nav-link px-3.5 py-1.5 rounded-full text-sm font-semibold text-indigo-700 bg-white shadow-sm transition">首頁門戶</button>
+        <button onclick="scrollToSection('modules-section')" class="nav-link px-3.5 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-indigo-600 transition">六大模塊</button>
+        <button onclick="scrollToSection('forum-hub')" class="nav-link px-3.5 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-indigo-600 transition">板塊與帖子</button>
+        <button onclick="scrollToSection('gamification-widget')" class="nav-link px-3.5 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-indigo-600 transition">激勵與成長</button>
+        <button onclick="scrollToSection('admin-panel-section')" class="nav-link px-3.5 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-indigo-600 transition flex items-center gap-1">
+          <span>風控後台</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+        </button>
+      </div>
+
+      <!-- 搜索框 (模塊 4: 搜索與發現) -->
+      <div class="hidden md:flex items-center relative flex-1 max-w-xs">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input id="global-search-input" type="text" placeholder="搜索帖子、標籤、作者..."
+               oninput="handleSearch(this.value)"
+               class="w-full pl-9 pr-4 py-1.5 rounded-full bg-white/70 border border-white/90 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition" />
+      </div>
+
+      <!-- 右側操作區: 通知中心 & 用戶 RBAC 權限切換 -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- 通知與私信按鈕 (模塊 3: 社交互動與通知) -->
+        <div class="relative">
+          <button onclick="toggleNotificationDrawer()" aria-label="通知中心"
+                  class="w-10 h-10 rounded-full glass-pill flex items-center justify-center text-slate-700 hover:text-indigo-600 transition relative">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span id="notif-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-gradient-to-r from-pink-500 to-indigo-500 text-white text-[10px] font-bold flex items-center justify-center shadow">3</span>
+          </button>
+
+          <!-- 通知與站內私信下拉面板 -->
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-3 w-80 sm:w-96 glass-panel rounded-3xl p-4 shadow-2xl z-50 border border-white">
+            <div class="flex items-center justify-between pb-2.5 border-b border-indigo-100/80">
+              <div class="flex gap-2">
+                <button onclick="switchNotifTab('system')" id="tab-notif-system" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-500 text-white">系統通知 (3)</button>
+                <button onclick="switchNotifTab('dm')" id="tab-notif-dm" class="text-xs font-semibold px-3 py-1 rounded-full text-slate-600 hover:bg-white/60">站內私信 (1)</button>
+              </div>
+              <button onclick="markAllRead()" class="text-xs text-indigo-600 hover:underline font-medium">全部已讀</button>
+            </div>
+            <div id="notif-list-system" class="mt-3 space-y-2.5 max-h-64 overflow-y-auto text-xs">
+              <div class="p-2.5 rounded-2xl bg-white/75 border border-white flex items-start gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-pink-500 mt-1.5 shrink-0"></span>
+                <div>
+                  <p class="text-slate-800 font-medium"><span class="font-bold text-indigo-600">@林星河</span> 回覆了你的帖子《Midjourney v7 粉彩全息材質提示詞解析》</p>
+                  <span class="text-slate-400 text-[11px]">3 分鐘前 · 樓層 #4</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-white/75 border border-white flex items-start gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>
+                <div>
+                  <p class="text-slate-800 font-medium">恭喜獲得成就勳章 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">✨ 靈感建築師</span>，積分 +50</p>
+                  <span class="text-slate-400 text-[11px]">28 分鐘前 · 激勵系統</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-white/60 border border-white flex items-start gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-500 mt-1.5 shrink-0"></span>
+                <div>
+                  <p class="text-slate-700"><span class="font-bold text-slate-900">@陳默</span> 讚了你的評論並關注了你</p>
+                  <span class="text-slate-400 text-[11px]">2 小時前</span>
+                </div>
+              </div>
+            </div>
+            <div id="notif-list-dm" class="hidden mt-3 space-y-2.5 max-h-64 overflow-y-auto text-xs">
+              <div class="p-3 rounded-2xl bg-white/80 border border-white">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-indigo-700">蘇璃 · 視覺版主</span>
+                  <span class="text-[10px] text-slate-400">10:42</span>
+                </div>
+                <p class="text-slate-600 leading-relaxed">你好！你發布的 3D 玻璃擬態教學已被推薦至首頁精選，歡迎繼續分享創作經驗～</p>
+                <div class="mt-2 flex gap-1.5">
+                  <input id="quick-dm-input" type="text" placeholder="快速回覆私信..." class="flex-1 px-2.5 py-1 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs focus:outline-none">
+                  <button onclick="sendQuickDM()" class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-semibold">發送</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 用戶中心與 RBAC 角色切換器 (模塊 1: 用戶中心與權限) -->
+        <div class="relative">
+          <button onclick="toggleRoleMenu()" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full glass-pill hover:bg-white/90 transition">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-400 to-pink-400 text-white font-bold text-xs flex items-center justify-center shadow-inner">
+              云
+            </div>
+            <div class="hidden sm:flex flex-col text-left">
+              <span id="current-user-name" class="text-xs font-bold text-slate-800 leading-tight">雲端漫遊者</span>
+              <span id="current-role-badge" class="text-[10px] font-semibold text-indigo-600 leading-tight">Lv.8 認證會員</span>
+            </div>
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <!-- RBAC 權限切換下拉菜單 -->
+          <div id="role-dropdown" class="hidden absolute right-0 mt-3 w-64 glass-panel rounded-3xl p-3.5 shadow-2xl z-50 border border-white">
+            <div class="px-2 pb-2 border-b border-indigo-100/80">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-500">RBAC 權限角色模擬切換</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">切換身份以體驗不同權限隔離</p>
+            </div>
+            <div class="mt-2 space-y-1 text-xs">
+              <button onclick="switchRole('guest')" class="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/80 flex items-center justify-between transition">
+                <span>👀 普通遊客 (Guest)</span>
+                <span class="text-[10px] text-slate-400">僅瀏覽</span>
+              </button>
+              <button onclick="switchRole('member')" class="w-full text-left px-3 py-2 rounded-2xl bg-indigo-50/90 text-indigo-700 font-bold flex items-center justify-between transition">
+                <span>✨ 認證會員 (Member)</span>
+                <span class="text-[10px] text-indigo-500">發帖/互動</span>
+              </button>
+              <button onclick="switchRole('moderator')" class="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/80 flex items-center justify-between transition">
+                <span>🛡️ 板塊版主 (Moderator)</span>
+                <span class="text-[10px] text-purple-600">加精/鎖帖</span>
+              </button>
+              <button onclick="switchRole('admin')" class="w-full text-left px-3 py-2 rounded-2xl hover:bg-white/80 flex items-center justify-between transition">
+                <span>👑 超級管理員 (Admin)</span>
+                <span class="text-[10px] text-rose-500">全站風控</span>
+              </button>
+            </div>
+            <div class="mt-2 pt-2 border-t border-indigo-100/80 flex gap-1.5">
+              <button onclick="openAuthModal()" class="flex-1 py-1.5 rounded-xl bg-white/80 hover:bg-white text-slate-700 font-semibold text-xs border border-white">帳號與 2FA 安全</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-12">
+
+    <!-- 2. HERO 視覺主區 (對標參考圖粉彩全息 3D 質感與排版) -->
+    <section id="hero-section" class="relative rounded-[32px] p-6 sm:p-10 lg:p-12 overflow-hidden glass-panel">
+      <!-- 背景光暈球體 -->
+      <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-indigo-300/35 blur-3xl pointer-events-none"></div>
+      <div class="absolute top-10 right-10 w-96 h-96 rounded-full bg-pink-300/30 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 left-1/2 w-80 h-80 rounded-full bg-cyan-200/40 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- 左側文案與 CTA -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 border border-white text-xs font-semibold text-indigo-600 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 to-indigo-500 animate-ping"></span>
+            <span>下一代全息視覺與開發者智匯社區</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.12] text-slate-900">
+            探索靈感邊界<br/>
+            <span class="iridescent-text">AURA 智匯社區</span>
+          </h1>
+
+          <p class="text-slate-600 text-sm sm:text-base max-w-lg leading-relaxed font-medium">
+            融合現代社區架構與全息美學體驗。從 AI 視覺生成、前後端架構到嚴謹的風控與激勵體系，與萬名創作者共同構建高質量知識沉澱空間。
+          </p>
+
+          <!-- 雙膠囊 CTA 按鈕 (對標參考圖) -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <button onclick="openPostModal()" class="iridescent-btn px-7 py-3.5 rounded-full text-white font-bold text-sm flex items-center gap-2 cursor-pointer">
+              <span>立即發布新帖</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+
+            <button onclick="scrollToSection('forum-hub')" class="px-6 py-3.5 rounded-full glass-pill hover:bg-white text-slate-800 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+              <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">▶</span>
+              <span>瀏覽熱門板塊</span>
+            </button>
+          </div>
+
+          <!-- 頭像組與社區活躍數據 (對標參考圖左下角) -->
+          <div class="flex items-center gap-3.5 pt-2">
+            <div class="flex -space-x-2.5">
+              <div class="w-9 h-9 rounded-full border-2 border-white bg-gradient-to-br from-pink-400 to-rose-500 text-white text-xs font-bold flex items-center justify-center shadow">林</div>
+              <div class="w-9 h-9 rounded-full border-2 border-white bg-gradient-to-br from-indigo-400 to-blue-600 text-white text-xs font-bold flex items-center justify-center shadow">蘇</div>
+              <div class="w-9 h-9 rounded-full border-2 border-white bg-gradient-to-br from-cyan-400 to-teal-500 text-white text-xs font-bold flex items-center justify-center shadow">陳</div>
+              <div class="w-9 h-9 rounded-full border-2 border-white bg-gradient-to-br from-purple-400 to-fuchsia-500 text-white text-xs font-bold flex items-center justify-center shadow">+</div>
+            </div>
+            <div class="text-xs leading-snug">
+              <p class="font-extrabold text-slate-800">10K+ 活躍創作者與開發者</p>
+              <p class="text-slate-500">每日產生 1,200+ 篇深度技術與視覺討論</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 3D 粉彩全息玻璃雕塑 SVG 藝術組 (還原參考圖中的夢幻全息球體、棱錐、水母與光暈晶體) -->
+        <div class="lg:col-span-6 relative h-72 sm:h-80 lg:h-96 flex items-center justify-center select-none">
+          <svg viewBox="0 0 520 400" class="w-full h-full max-w-lg drop-shadow-2xl overflow-visible">
+            <defs>
+              <!-- 全息球體漸變 -->
+              <radialGradient id="holoSphere" cx="32%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                <stop offset="28%" stop-color="#9BE7FF" stop-opacity="0.85"/>
+                <stop offset="65%" stop-color="#B993FF" stop-opacity="0.88"/>
+                <stop offset="100%" stop-color="#FF8EC7" stop-opacity="0.92"/>
+              </radialGradient>
+              <!-- 玻璃棱錐漸變 -->
+              <linearGradient id="prismLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#C9E4FF" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#7B74FF" stop-opacity="0.85"/>
+              </linearGradient>
+              <linearGradient id="prismRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFD1E8" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#9A7BFF" stop-opacity="0.85"/>
+              </linearGradient>
+              <!-- 粉彩水母/靈感菌蓋漸變 -->
+              <radialGradient id="jellyGlow" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFF0F8" stop-opacity="0.95"/>
+                <stop offset="45%" stop-color="#FF94C2" stop-opacity="0.88"/>
+                <stop offset="100%" stop-color="#7A88FF" stop-opacity="0.85"/>
+              </radialGradient>
+              <!-- 立方體光澤 -->
+              <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#BCE6FF" stop-opacity="0.8"/>
+              </linearGradient>
+              <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="12" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+            </defs>
+
+            <!-- 底部柔和投影 -->
+            <ellipse cx="265" cy="355" rx="185" ry="24" fill="rgba(123, 116, 255, 0.18)" />
+
+            <!-- 主全息氣泡球體 (左上大球) -->
+            <g class="animate-float-slow">
+              <circle cx="175" cy="125" r="78" fill="url(#holoSphere)" />
+              <ellipse cx="148" cy="95" rx="26" ry="14" transform="rotate(-28 148 95)" fill="white" fill-opacity="0.72"/>
+              <circle cx="205" cy="160" r="10" fill="white" fill-opacity="0.45"/>
+            </g>
+
+            <!-- 磨砂全息立方體 (左中) -->
+            <g class="animate-float-medium" transform="translate(65, 195)">
+              <polygon points="55,0 110,28 55,56 0,28" fill="url(#cubeTop)"/>
+              <polygon points="0,28 55,56 55,118 0,90" fill="url(#prismLeft)"/>
+              <polygon points="110,28 55,56 55,118 110,90" fill="url(#prismRight)"/>
+            </g>
+
+            <!-- 夢幻水母靈感體 (右上) -->
+            <g class="animate-float-fast" transform="translate(310, 75)">
+              <path d="M20,85 C20,25 130,25 130,85 C110,98 40,98 20,85 Z" fill="url(#jellyGlow)" filter="url(#softGlow)"/>
+              <ellipse cx="75" cy="52" rx="28" ry="12" fill="white" fill-opacity="0.55"/>
+              <path d="M45,92 Q38,135 48,165" stroke="#B794FF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.75"/>
+              <path d="M75,95 Q82,145 72,178" stroke="#FF8EC7" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
+              <path d="M105,92 Q112,135 100,162" stroke="#7AD7FF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.75"/>
+            </g>
+
+            <!-- 水晶全息金字塔 (中下前景) -->
+            <g class="animate-float-medium" transform="translate(185, 205)">
+              <polygon points="75,0 10,115 75,138" fill="url(#prismLeft)"/>
+              <polygon points="75,0 140,115 75,138" fill="url(#prismRight)"/>
+              <line x1="75" y1="0" x2="75" y2="138" stroke="white" stroke-width="1.5" stroke-opacity="0.85"/>
+            </g>
+
+            <!-- 懸浮小光球與星芒 -->
+            <circle cx="330" cy="275" r="34" fill="url(#holoSphere)" class="animate-float-slow"/>
+            <circle cx="435" cy="235" r="22" fill="url(#jellyGlow)" class="animate-float-fast"/>
+            <path d="M268 42 L272 54 L284 58 L272 62 L268 74 L264 62 L252 58 L264 54 Z" fill="white" opacity="0.9"/>
+            <path d="M102 152 L105 160 L113 163 L105 166 L102 174 L99 166 L91 163 L99 160 Z" fill="white" opacity="0.85"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 六大核心功能模塊展示條 (對標參考圖 Hero 下方 6 欄玻璃卡片) -->
+    <section id="modules-section" class="space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">論壇核心功能架構</h2>
+          <p class="text-xs text-slate-500">點擊任意模塊卡片，直接跳轉或體驗對應的交互功能</p>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 bg-white/70 px-3 py-1 rounded-full border border-white">
+          全站 6 大模塊已就緒
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        <!-- 模塊 1: 用戶中心與權限 -->
+        <button onclick="openAuthModal()" class="glass-panel glass-card-hover rounded-[24px] p-4 sm:p-5 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-100 to-purple-100 border border-white flex items-center justify-center mb-3.5 shadow-sm group-hover:scale-110 transition">
+              <svg class="w-7 h-7" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="14" fill="url(#holoSphere)"/>
+                <circle cx="18" cy="14" r="4.5" fill="white" fill-opacity="0.9"/>
+                <path d="M10 26 C11 21, 25 21, 26 26" stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 mb-1">用戶中心與權限</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">OAuth 登入、RBAC 角色隔離與 2FA 安全</p>
+          </div>
+          <div class="mt-4 flex items-center text-indigo-600 text-xs font-bold">
+            <span>體驗切換</span>
+            <span class="ml-1 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 模塊 2: 內容發布與展示 -->
+        <button onclick="openPostModal()" class="glass-panel glass-card-hover rounded-[24px] p-4 sm:p-5 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-100 to-cyan-100 border border-white flex items-center justify-center mb-3.5 shadow-sm group-hover:scale-110 transition">
+              <svg class="w-7 h-7" viewBox="0 0 36 36">
+                <polygon points="18,4 32,28 4,28" fill="url(#prismLeft)"/>
+                <polygon points="18,4 32,28 18,28" fill="url(#prismRight)"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 mb-1">內容發布與展示</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">多級板塊、Markdown 編輯與樓中樓回覆</p>
+          </div>
+          <div class="mt-4 flex items-center text-indigo-600 text-xs font-bold">
+            <span>發布新帖</span>
+            <span class="ml-1 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 模塊 3: 社交互動與通知 -->
+        <button onclick="toggleNotificationDrawer()" class="glass-panel glass-card-hover rounded-[24px] p-4 sm:p-5 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-100 border border-white flex items-center justify-center mb-3.5 shadow-sm group-hover:scale-110 transition">
+              <svg class="w-7 h-7" viewBox="0 0 36 36">
+                <path d="M8,18 C8,9 28,9 28,18 C24,21 12,21 8,18 Z" fill="url(#jellyGlow)"/>
+                <path d="M13,20 Q12,27 14,31 M18,21 Q19,28 17,32 M23,20 Q24,27 22,31" stroke="#FF8EC7" stroke-width="2" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 mb-1">社交互動與通知</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">點讚收藏、@提及提醒與一對一私信</p>
+          </div>
+          <div class="mt-4 flex items-center text-indigo-600 text-xs font-bold">
+            <span>查看消息</span>
+            <span class="ml-1 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 模塊 4: 搜索與發現 -->
+        <button onclick="focusSearch()" class="glass-panel glass-card-hover rounded-[24px] p-4 sm:p-5 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-100 to-pink-100 border border-white flex items-center justify-center mb-3.5 shadow-sm group-hover:scale-110 transition">
+              <svg class="w-7 h-7" viewBox="0 0 36 36">
+                <circle cx="16" cy="16" r="10" fill="url(#holoSphere)"/>
+                <line x1="23" y1="23" x2="31" y2="31" stroke="#7B74FF" stroke-width="3.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 mb-1">搜索與發現</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">全文檢索過濾、每日熱榜與標籤推薦</p>
+          </div>
+          <div class="mt-4 flex items-center text-indigo-600 text-xs font-bold">
+            <span>檢索內容</span>
+            <span class="ml-1 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 模塊 5: 激勵與成長體系 -->
+        <button onclick="scrollToSection('gamification-widget')" class="glass-panel glass-card-hover rounded-[24px] p-4 sm:p-5 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-100 to-indigo-100 border border-white flex items-center justify-center mb-3.5 shadow-sm group-hover:scale-110 transition">
+              <svg class="w-7 h-7" viewBox="0 0 36 36">
+                <path d="M18 5 L21.8 13.2 L30.8 14.3 L24.2 20.5 L25.9 29.5 L18 25.1 L10.1 29.5 L11.8 20.5 L5.2 14.3 L14.2 13.2 Z" fill="url(#jellyGlow)"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 mb-1">激勵與成長體系</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">每日簽到積分、經驗等級與成就勳章</p>
+          </div>
+          <div class="mt-4 flex items-center text-indigo-600 text-xs font-bold">
+            <span>領取積分</span>
+            <span class="ml-1 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 模塊 6: 後台管理與安全風控 -->
+        <button onclick="scrollToSection('admin-panel-section')" class="glass-panel glass-card-hover rounded-[24px] p-4 sm:p-5 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-100 to-indigo-100 border border-white flex items-center justify-center mb-3.5 shadow-sm group-hover:scale-110 transition">
+              <svg class="w-7 h-7" viewBox="0 0 36 36">
+                <path d="M18 4 L30 9 V18 C30 25.5 24.8 31.2 18 33 C11.2 31.2 6 25.5 6 18 V9 Z" fill="url(#prismLeft)"/>
+                <path d="M13 18 L16.5 21.5 L23.5 14.5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 mb-1">後台管理與風控</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">敏感詞過濾、舉報審核與 DAU 數據監控</p>
+          </div>
+          <div class="mt-4 flex items-center text-indigo-600 text-xs font-bold">
+            <span>進入控制台</span>
+            <span class="ml-1 group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 熱門板塊精選卡片橫廊 (對標參考圖 "Популярные коллекции" 4張夢幻圓角卡片) -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900">熱門社區板塊</h2>
+        <button onclick="filterByBoard('all')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+          <span>查看全部板塊</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- 板塊 1 -->
+        <div onclick="filterByBoard('AI 視覺與生成')" class="group relative h-52 rounded-[26px] overflow-hidden cursor-pointer shadow-lg border border-white/80 transition duration-300 hover:-translate-y-1.5"
+             style="background: linear-gradient(135deg, #8DA2FB 0%, #D6BCFA 50%, #FBB6CE 100%);">
+          <svg class="absolute inset-0 w-full h-full opacity-85 group-hover:scale-105 transition duration-500" viewBox="0 0 300 220">
+            <circle cx="210" cy="75" r="65" fill="url(#holoSphere)"/>
+            <circle cx="145" cy="120" r="42" fill="url(#jellyGlow)"/>
+          </svg>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 text-white">
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-md font-semibold">AI 藝術</span>
+            <h3 class="text-lg font-extrabold mt-1">AI 視覺與生成</h3>
+            <p class="text-xs text-white/85">1,284 篇主題 · 提示詞與工作流</p>
+          </div>
+        </div>
+
+        <!-- 板塊 2 -->
+        <div onclick="filterByBoard('前端與全棧架構')" class="group relative h-52 rounded-[26px] overflow-hidden cursor-pointer shadow-lg border border-white/80 transition duration-300 hover:-translate-y-1.5"
+             style="background: linear-gradient(135deg, #7F9CF5 0%, #90CDF4 50%, #FBD38D 100%);">
+          <svg class="absolute inset-0 w-full h-full opacity-85 group-hover:scale-105 transition duration-500" viewBox="0 0 300 220">
+            <polygon points="195,25 255,140 135,140" fill="url(#prismLeft)"/>
+            <circle cx="120" cy="80" r="36" fill="url(#holoSphere)"/>
+          </svg>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 text-white">
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-md font-semibold">工程研發</span>
+            <h3 class="text-lg font-extrabold mt-1">前端與全棧架構</h3>
+            <p class="text-xs text-white/85">962 篇主題 · WebGL 與高併發設計</p>
+          </div>
+        </div>
+
+        <!-- 板塊 3 -->
+        <div onclick="filterByBoard('3D 設計與著色器')" class="group relative h-52 rounded-[26px] overflow-hidden cursor-pointer shadow-lg border border-white/80 transition duration-300 hover:-translate-y-1.5"
+             style="background: linear-gradient(135deg, #A3BFFA 0%, #B794F4 55%, #F687B3 100%);">
+          <svg class="absolute inset-0 w-full h-full opacity-85 group-hover:scale-105 transition duration-500" viewBox="0 0 300 220">
+            <path d="M140,115 C140,45 250,45 250,115 C225,130 165,130 140,115 Z" fill="url(#jellyGlow)"/>
+            <circle cx="95" cy="135" r="28" fill="url(#holoSphere)"/>
+          </svg>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 text-white">
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-md font-semibold">空間美學</span>
+            <h3 class="text-lg font-extrabold mt-1">3D 設計與著色器</h3>
+            <p class="text-xs text-white/85">1,570 篇主題 · Blender 與玻璃材質</p>
+          </div>
+        </div>
+
+        <!-- 板塊 4 -->
+        <div onclick="filterByBoard('網絡安全與風控')" class="group relative h-52 rounded-[26px] overflow-hidden cursor-pointer shadow-lg border border-white/80 transition duration-300 hover:-translate-y-1.5"
+             style="background: linear-gradient(135deg, #667EEA 0%, #764BA2 50%, #ED64A6 100%);">
+          <svg class="absolute inset-0 w-full h-full opacity-85 group-hover:scale-105 transition duration-500" viewBox="0 0 300 220">
+            <path d="M200 30 L255 55 V105 C255 145 230 175 200 185 C170 175 145 145 145 105 V55 Z" fill="url(#prismRight)"/>
+            <circle cx="115" cy="70" r="30" fill="url(#holoSphere)"/>
+          </svg>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 text-white">
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-md font-semibold">安全實驗室</span>
+            <h3 class="text-lg font-extrabold mt-1">網絡安全與風控</h3>
+            <p class="text-xs text-white/85">830 篇主題 · 零信任與內容合規</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 論壇核心交互主區 (左側：帖子流與篩選；右側：激勵成長 + 熱榜 + 風控預覽) -->
+    <section id="forum-hub" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左側 8 欄: 內容發布與展示模塊 -->
+      <div class="lg:col-span-8 space-y-5">
+        <!-- 板塊篩選與排序工具條 -->
+        <div class="glass-panel rounded-[26px] p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <!-- 排序切換 -->
+            <div class="flex items-center gap-1.5 bg-white/60 p-1 rounded-full border border-white">
+              <button onclick="setSort('latest')" id="sort-latest" class="sort-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition">最新回覆</button>
+              <button onclick="setSort('hot')" id="sort-hot" class="sort-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-indigo-600 transition">熱門趨勢</button>
+              <button onclick="setSort('essence')" id="sort-essence" class="sort-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-indigo-600 transition">✨ 精華帖</button>
+            </div>
+
+            <!-- 移動端搜索框 & 快速發帖 -->
+            <div class="flex items-center gap-2">
+              <button onclick="openPostModal()" class="iridescent-btn px-4 py-2 rounded-full text-white text-xs font-bold flex items-center gap-1.5 shadow">
+                <span>+ 發布主題</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 板塊標籤過濾器 -->
+          <div id="board-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button onclick="filterByBoard('all')" data-board="all" class="board-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition">全部板塊</button>
+            <button onclick="filterByBoard('AI 視覺與生成')" data-board="AI 視覺與生成" class="board-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white border border-white transition">🎨 AI 視覺與生成</button>
+            <button onclick="filterByBoard('前端與全棧架構')" data-board="前端與全棧架構" class="board-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white border border-white transition">⚡ 前端與全棧架構</button>
+            <button onclick="filterByBoard('3D 設計與著色器')" data-board="3D 設計與著色器" class="board-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white border border-white transition">💎 3D 設計與著色器</button>
+            <button onclick="filterByBoard('網絡安全與風控')" data-board="網絡安全與風控" class="board-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white border border-white transition">🛡️ 網絡安全與風控</button>
+          </div>
+        </div>
+
+        <!-- 動態帖子列表容器 -->
+        <div id="posts-container" class="space-y-4">
+          <!-- 由 JavaScript 動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 右側 4 欄: 激勵成長體系 + 今日熱榜 + 管理風控 -->
+      <aside class="lg:col-span-4 space-y-5">
+
+        <!-- 模塊 5: 激勵與成長體系卡片 -->
+        <div id="gamification-widget" class="glass-panel rounded-[28px] p-5 sm:p-6 space-y-4 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-pink-300/30 blur-2xl pointer-events-none"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-500">激勵與成長體系</span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-0.5">創作者等級中心</h3>
+            </div>
+            <button id="checkin-btn" onclick="handleDailyCheckin()" class="iridescent-btn px-4 py-2 rounded-full text-white text-xs font-bold shadow cursor-pointer">
+              每日簽到 +20
+            </button>
+          </div>
+
+          <!-- 積分與經驗條 -->
+          <div class="p-3.5 rounded-2xl bg-white/70 border border-white space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-800">當前等級：<span class="text-indigo-600">Lv.8 靈感建築師</span></span>
+              <span class="font-extrabold text-pink-600"><span id="user-points">1,480</span> 幻光幣</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-indigo-100 overflow-hidden">
+              <div id="xp-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500" style="width: 74%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>經驗值 <span id="user-xp">740</span> / 1,000 XP</span>
+              <span>連續簽到 <span id="checkin-streak" class="font-bold text-indigo-600">12</span> 天</span>
+            </div>
+          </div>
+
+          <!-- 已獲成就勳章 -->
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-2">已點亮成就勳章</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 rounded-2xl bg-white/75 border border-white">
+                <div class="text-lg">🏆</div>
+                <div class="text-[11px] font-bold text-slate-800 mt-0.5">技術大牛</div>
+              </div>
+              <div class="p-2 rounded-2xl bg-white/75 border border-white">
+                <div class="text-lg">🔥</div>
+                <div class="text-[11px] font-bold text-slate-800 mt-0.5">簽到達人</div>
+              </div>
+              <div class="p-2 rounded-2xl bg-white/75 border border-white">
+                <div class="text-lg">💎</div>
+                <div class="text-[11px] font-bold text-slate-800 mt-0.5">精華作者</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模塊 4: 搜索與發現 - 今日熱榜 -->
+        <div class="glass-panel rounded-[28px] p-5 sm:p-6 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-500 to-indigo-500"></span>
+              <span>今日熱門話題榜</span>
+            </h3>
+            <span class="text-[11px] text-slate-400">每小時更新</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <button onclick="openPostById(1)" class="w-full text-left p-2.5 rounded-2xl hover:bg-white/80 transition flex items-start gap-2.5 group">
+              <span class="w-5 h-5 rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 text-white font-black text-[11px] flex items-center justify-center shrink-0">1</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-slate-800 group-hover:text-indigo-600 truncate">Midjourney v7 粉彩全息材質提示詞解析</p>
+                <span class="text-[11px] text-slate-400">熱度 9.8w · AI 視覺與生成</span>
+              </div>
+            </button>
+            <button onclick="openPostById(2)" class="w-full text-left p-2.5 rounded-2xl hover:bg-white/80 transition flex items-start gap-2.5 group">
+              <span class="w-5 h-5 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 text-white font-black text-[11px] flex items-center justify-center shrink-0">2</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-slate-800 group-hover:text-indigo-600 truncate">高併發論壇架構：Elasticsearch 檢索優化實戰</p>
+                <span class="text-[11px] text-slate-400">熱度 7.4w · 前端與全棧架構</span>
+              </div>
+            </button>
+            <button onclick="openPostById(3)" class="w-full text-left p-2.5 rounded-2xl hover:bg-white/80 transition flex items-start gap-2.5 group">
+              <span class="w-5 h-5 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 text-white font-black text-[11px] flex items-center justify-center shrink-0">3</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-slate-800 group-hover:text-indigo-600 truncate">Blender 4.3 虹彩玻璃折射著色器節點分享</p>
+                <span class="text-[11px] text-slate-400">熱度 5.9w · 3D 設計與著色器</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 模塊 6: 後台管理與安全風控快捷工作台 -->
+        <div id="admin-panel-section" class="glass-panel rounded-[28px] p-5 sm:p-6 space-y-4 border-indigo-200/90">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-500">安全合規與風控</span>
+              <h3 class="text-base font-extrabold text-slate-900">管理員與審核工作台</h3>
+            </div>
+            <span id="admin-status-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+              AI 風控運行中
+            </span>
+          </div>
+
+          <!-- 實時敏感詞過濾檢測器 -->
+          <div class="p-3.5 rounded-2xl bg-white/75 border border-white space-y-2">
+            <label class="text-xs font-bold text-slate-700 block">實時敏感詞與廣告風控測試</label>
+            <div class="flex gap-1.5">
+              <input id="risk-test-input" type="text" placeholder="輸入文本測試過濾 (如: 刷單/外掛)..."
+                     class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <button onclick="testRiskFilter()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-indigo-600 transition">檢測</button>
+            </div>
+            <p id="risk-test-result" class="text-[11px] text-slate-500">內置 DFA 敏感詞樹與垃圾廣告識別模型。</p>
+          </div>
+
+          <!-- 舉報處理隊列 -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-700">待處理舉報隊列 (<span id="report-count">1</span>)</span>
+              <span class="text-[11px] text-indigo-600">需版主/管理員權限</span>
+            </div>
+            <div id="report-item-box" class="p-3 rounded-2xl bg-rose-50/80 border border-rose-200/80 text-xs space-y-2">
+              <div class="flex justify-between items-start">
+                <span class="font-bold text-rose-800">疑似外部引流廣告帖</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-200/70 text-rose-800 font-semibold">高風險</span>
+              </div>
+              <p class="text-rose-700/90 text-[11px]">用戶 @promo_bot 在綜合區發布疑似推廣鏈接。</p>
+              <div class="flex gap-2 pt-1">
+                <button onclick="handleModerationAction('ban')" class="flex-1 py-1.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700 transition">刪帖並禁言</button>
+                <button onclick="handleModerationAction('ignore')" class="flex-1 py-1.5 rounded-xl bg-white text-slate-700 font-semibold border border-rose-200 hover:bg-rose-100/50 transition">忽略舉報</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+
+    <!-- 6. 底部全息創作橫幅 + 4 項核心運營數據看板 (對標參考圖底部橫幅與 4 欄統計卡片) -->
+    <section class="space-y-6 pt-4">
+      <!-- 橫幅 CTA -->
+      <div class="iridescent-banner rounded-[32px] p-7 sm:p-10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
+        <div class="max-w-xl space-y-3 relative z-10 text-center md:text-left">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">無限創意，從加入幻光社區開始</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+            立即註冊成為認證創作者，解鎖專屬全息勳章、精華知識庫下載權限，並與全球設計師與工程師實時交流。
+          </p>
+          <div class="pt-2">
+            <button onclick="openAuthModal()" class="iridescent-btn px-7 py-3 rounded-full text-white text-sm font-bold cursor-pointer">
+              免費加入社區
+            </button>
+          </div>
+        </div>
+
+        <!-- 裝飾全息花朵/晶體 SVG -->
+        <div class="relative z-10 shrink-0">
+          <svg class="w-48 h-32 sm:w-60 sm:h-36 overflow-visible animate-float-slow" viewBox="0 0 240 150">
+            <ellipse cx="120" cy="135" rx="85" ry="12" fill="rgba(123,116,255,0.16)"/>
+            <path d="M120,25 C145,55 145,95 120,120 C95,95 95,55 120,25 Z" fill="url(#jellyGlow)"/>
+            <path d="M120,120 C85,115 55,90 50,60 C80,60 110,85 120,120 Z" fill="url(#prismLeft)"/>
+            <path d="M120,120 C155,115 185,90 190,60 C160,60 130,85 120,120 Z" fill="url(#prismRight)"/>
+            <circle cx="120" cy="75" r="18" fill="url(#holoSphere)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4 欄數據看板 (對標參考圖 10K+ / 5K+ / 50K+ / 98%) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel rounded-[24px] p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100/80 flex items-center justify-center shrink-0">
+            <div class="w-7 h-7 rounded-full" style="background: radial-gradient(circle at 30% 30%, #fff, #8B85FF, #FF8FB1);"></div>
+          </div>
+          <div>
+            <div class="text-2xl font-black text-slate-900">10K+</div>
+            <div class="text-xs text-slate-500 font-medium">活躍認證用戶</div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-[24px] p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-purple-100/80 flex items-center justify-center shrink-0">
+            <div class="w-7 h-7 rounded-xl rotate-12" style="background: linear-gradient(135deg, #A3BFFA, #F687B3);"></div>
+          </div>
+          <div>
+            <div class="text-2xl font-black text-slate-900">5K+</div>
+            <div class="text-xs text-slate-500 font-medium">精華技術與視覺帖</div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-[24px] p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-pink-100/80 flex items-center justify-center shrink-0">
+            <div class="w-7 h-7 rounded-full" style="background: radial-gradient(circle at 35% 35%, #fff, #68D391, #63B3ED);"></div>
+          </div>
+          <div>
+            <div class="text-2xl font-black text-slate-900">50K+</div>
+            <div class="text-xs text-slate-500 font-medium">高質量樓層互動</div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-[24px] p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100/80 flex items-center justify-center shrink-0">
+            <span class="text-xl">💖</span>
+          </div>
+          <div>
+            <div class="text-2xl font-black text-slate-900">98%</div>
+            <div class="text-xs text-slate-500 font-medium">社區內容滿意度</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. 多欄式頁腳 (SEO 與站點地圖) -->
+  <footer class="border-t border-white/70 bg-white/40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 text-xs">
+      <div class="lg:col-span-2 space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-xl iridescent-btn flex items-center justify-center text-white font-black text-sm">A</div>
+          <span class="font-extrabold text-base text-slate-900">AURA FORUM · 幻光社區</span>
+        </div>
+        <p class="text-slate-500 max-w-xs leading-relaxed">
+          集用戶權限體系、富文本知識沉澱、實時社交互動、全文檢索與智能安全風控於一體的新一代社區門戶平台。
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h4 class="font-extrabold text-slate-900 text-sm">核心模塊</h4>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><a href="#modules-section" class="hover:text-indigo-600">用戶中心與 RBAC</a></li>
+          <li><a href="#forum-hub" class="hover:text-indigo-600">多級板塊與樓中樓</a></li>
+          <li><a href="#gamification-widget" class="hover:text-indigo-600">積分與勳章系統</a></li>
+          <li><a href="#admin-panel-section" class="hover:text-indigo-600">內容審核與風控</a></li>
+        </ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <h4 class="font-extrabold text-slate-900 text-sm">社區規範</h4>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><a href="#top" class="hover:text-indigo-600">創作者行為準則</a></li>
+          <li><a href="#top" class="hover:text-indigo-600">精華帖評選標準</a></li>
+          <li><a href="#top" class="hover:text-indigo-600">隱私保護與 2FA 指南</a></li>
+          <li><a href="#top" class="hover:text-indigo-600">Sitemap 站點地圖</a></li>
+        </ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <h4 class="font-extrabold text-slate-900 text-sm">訂閱社區週報</h4>
+        <p class="text-slate-500">每週精選高贊技術架構與視覺提示詞合集。</p>
+        <div class="flex gap-1.5 pt-1">
+          <input id="newsletter-email" type="email" placeholder="輸入你的郵箱..." class="w-full px-3 py-2 rounded-full bg-white/80 border border-white text-xs focus:outline-none">
+          <button onclick="subscribeNewsletter()" class="px-3.5 py-2 rounded-full bg-indigo-600 text-white font-bold shrink-0 hover:bg-indigo-700 transition">→</button>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 border-t border-white/60 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-500 gap-2">
+      <span>© 2026 AURA FORUM 幻光社區. All rights reserved.</span>
+      <span>繁體中文 (香港/澳門/台灣) · 全息玻璃擬態設計系統</span>
+    </div>
+  </footer>
+
+  <!-- ==================== 模態框 1: 富文本/Markdown 發布新帖彈窗 ==================== -->
+  <div id="post-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel bg-white/90 rounded-[30px] max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-white space-y-4">
+      <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
+        <h3 class="text-lg font-black text-slate-900">發布新主題帖 (Markdown 編輯器)</h3>
+        <button onclick="closeModal('post-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label class="text-xs font-bold text-slate-700 block mb-1">帖子標題</label>
+          <input id="new-post-title" type="text" placeholder="請輸入清晰、有吸引力的標題..."
+                 class="w-full px-4 py-2.5 rounded-2xl bg-white border border-indigo-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700 block mb-1">所屬板塊</label>
+          <select id="new-post-board" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-indigo-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="AI 視覺與生成">AI 視覺與生成</option>
+            <option value="前端與全棧架構">前端與全棧架構</option>
+            <option value="3D 設計與著色器">3D 設計與著色器</option>
+            <option value="網絡安全與風控">網絡安全與風控</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs font-bold text-slate-700">正文內容 (支持代碼塊與標籤)</label>
+          <div class="flex gap-1.5 text-[11px]">
+            <button type="button" onclick="insertSnippet('**粗體重點**')" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">B</button>
+            <button type="button" onclick="insertSnippet('\n```js\nconst aura = true;\n```\n')" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono">Code</button>
+          </div>
+        </div>
+        <textarea id="new-post-content" rows="5" placeholder="分享你的設計靈感、技術架構或提示詞參數..."
+                  class="w-full p-4 rounded-2xl bg-white border border-indigo-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-slate-700 block mb-1">話題標籤 (用逗號分隔)</label>
+        <input id="new-post-tags" type="text" placeholder="例如: 玻璃擬態, Midjourney, 性能優化"
+               class="w-full px-4 py-2 rounded-2xl bg-white border border-indigo-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400">
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <span class="text-[11px] text-slate-500">發布將自動通過 AI 敏感詞風控檢測，並獲得 +15 經驗值</span>
+        <div class="flex gap-2">
+          <button onclick="closeModal('post-modal')" class="px-5 py-2.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">取消</button>
+          <button onclick="submitNewPost()" class="iridescent-btn px-6 py-2.5 rounded-full text-white text-xs font-bold">確認發布</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 模態框 2: 帖子詳情與樓中樓系統彈窗 ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel bg-white/95 rounded-[30px] max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-white overflow-hidden">
+      <!-- 頂部欄 -->
+      <div class="px-6 py-4 border-b border-indigo-100 flex items-center justify-between bg-white/70">
+        <div class="flex items-center gap-2">
+          <span id="detail-board" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">板塊</span>
+          <span id="detail-essence-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">✨ 精華主題</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggle-author-only-btn" onclick="toggleAuthorOnly()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-100 hover:text-indigo-700 transition">
+            只看樓主
+          </button>
+          <button onclick="closeModal('detail-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- 內容滾動區 -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <div class="space-y-3">
+          <h2 id="detail-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug"></h2>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <div class="flex items-center gap-2.5">
+              <div id="detail-avatar" class="w-8 h-8 rounded-full bg-indigo-500 text-white font-bold flex items-center justify-center"></div>
+              <div>
+                <span id="detail-author" class="font-bold text-slate-800"></span>
+                <span id="detail-author-role" class="ml-1.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 text-[10px] font-bold"></span>
+                <p id="detail-time" class="text-[11px] text-slate-400"></p>
+              </div>
+            </div>
+            <!-- 版主/管理員專屬操作欄 -->
+            <div id="mod-tools-bar" class="hidden flex items-center gap-1.5">
+              <button onclick="toggleEssenceCurrentPost()" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold hover:bg-amber-200 transition">加精/取消</button>
+              <button onclick="deleteCurrentPost()" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">刪除帖子</button>
+            </div>
+          </div>
+          <div id="detail-body" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50/80 p-4 rounded-2xl border border-slate-100"></div>
+        </div>
+
+        <!-- 樓層與樓中樓評論區 -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-extrabold text-slate-900">全部回覆 (<span id="detail-reply-count">0</span>)</h4>
+          <div id="detail-replies-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- 底部發送回覆欄 -->
+      <div class="p-4 border-t border-indigo-100 bg-white/85 flex gap-2">
+        <input id="reply-input" type="text" placeholder="發表你的見解，支持 @用戶名 提及..."
+               class="flex-1 px-4 py-2.5 rounded-full bg-slate-100/90 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        <button onclick="submitReply()" class="iridescent-btn px-6 py-2.5 rounded-full text-white text-xs font-bold shrink-0">發送回覆</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 模態框 3: 用戶中心與帳號安全 (OAuth & 2FA) ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel bg-white/95 rounded-[30px] max-w-md w-full p-6 shadow-2xl border border-white space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">用戶中心與帳號安全</h3>
+        <button onclick="closeModal('auth-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl iridescent-btn text-white font-black text-lg flex items-center justify-center">云</div>
+        <div>
+          <p class="font-extrabold text-slate-900 text-sm" id="modal-profile-name">雲端漫遊者</p>
+          <p class="text-xs text-indigo-600 font-semibold" id="modal-profile-role">Lv.8 認證會員 · 權限正常</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-white border border-slate-100">
+          <div>
+            <p class="font-bold text-slate-800">雙重身份驗證 (2FA)</p>
+            <p class="text-slate-400 text-[11px]">保護帳號免受未授權登入</p>
+          </div>
+          <button onclick="toggle2FA(this)" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">已開啟</button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-white border border-slate-100 space-y-2">
+          <p class="font-bold text-slate-800">第三方 OAuth 快捷綁定</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="showToast('GitHub 帳號已綁定同步', 'success')" class="py-2 rounded-xl bg-slate-900 text-white font-semibold">GitHub</button>
+            <button onclick="showToast('Google 帳號已驗證', 'success')" class="py-2 rounded-xl bg-blue-50 text-blue-700 font-semibold border border-blue-100">Google</button>
+            <button onclick="showToast('Apple ID 單點登入就緒', 'success')" class="py-2 rounded-xl bg-slate-100 text-slate-800 font-semibold">Apple</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 交互邏輯腳本 ==================== -->
+  <script>
+    // 1. 模擬論壇數據庫狀態
+    let currentRole = 'member'; // 'guest' | 'member' | 'moderator' | 'admin'
+    let currentBoard = 'all';
+    let currentSort = 'latest';
+    let searchQuery = '';
+    let activePostId = null;
+    let authorOnlyFilter = false;
+    let hasCheckedIn = false;
+
+    const sensitiveWords = ['刷單', '外掛', '賭博', '色情', '違法推廣'];
+
+    let posts = [
+      {
+        id: 1,
+        title: 'Midjourney v7 粉彩全息材質提示詞解析：如何生成柔和通透的 3D 玻璃感？',
+        board: 'AI 視覺與生成',
+        author: '林星河',
+        authorAvatar: '林',
+        authorRole: 'Lv.10 視覺架構師',
+        time: '12 分鐘前',
+        isEssence: true,
+        likes: 248,
+        liked: false,
+        bookmarked: true,
+        tags: ['Midjourney', '玻璃擬態', '提示詞工程'],
+        content: '最近在探索軟萌粉彩與全息虹彩（Iridescent Holographic）結合的 3D 渲染風格。核心關鍵詞在於控制次表面散射（Subsurface Scattering）與柔光環境光遮蔽：\n\n1. 材質描述：frosted translucent glass, pastel lavender and periwinkle aura, soft iridescent glow\n2. 構圖光影：studio softbox lighting, dreamy octane render, minimalist clean background\n\n大家在實際測試中如果遇到色彩過曝，建議將 --stylize 控制在 250 左右！',
+        replies: [
+          {
+            id: 101,
+            floor: 2,
+            author: '蘇璃',
+            role: '視覺版主',
+            time: '8 分鐘前',
+            content: '非常實用的參數總結！搭配柔紫背景與漸變球體效果極佳，已為本帖添加「精華」標記。',
+            subReplies: [
+              { author: '林星河', content: '感謝版主加精！後續我會把完整的節點對照表也整理出來。' }
+            ]
+          },
+          {
+            id: 102,
+            floor: 3,
+            author: '陳默',
+            role: 'Lv.6 創作者',
+            time: '4 分鐘前',
+            content: '親測把 --stylize 調到 220 之後，透明棱錐的邊緣折射乾淨了很多！',
+            subReplies: []
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: '高併發論壇架構實戰：基於 Elasticsearch 的毫秒級全文檢索與熱度衰減算法',
+        board: '前端與全棧架構',
+        author: '陸景深',
+        authorAvatar: '陸',
+        authorRole: 'Lv.12 核心開發者',
+        time: '45 分鐘前',
+        isEssence: true,
+        likes: 192,
+        liked: true,
+        bookmarked: false,
+        tags: ['Elasticsearch', '系統架構', '熱度算法'],
+        content: '隨着社區帖子量突破百萬級，傳統 SQL 的 LIKE 查詢會導致嚴重的慢查詢阻塞。我們採用了以下方案：\n\n• 讀寫分離與異步雙寫：發帖後通過消息隊列將文檔同步至 ES 集群。\n• 牛頓冷卻熱度公式：Score = (Likes * 2 + Replies * 3) / (Age + 2)^1.5，確保新優質內容能快速浮現。',
+        replies: [
+          {
+            id: 201,
+            floor: 2,
+            author: '雲端漫遊者',
+            role: 'Lv.8 認證會員',
+            time: '20 分鐘前',
+            content: '請問在處理樓中樓嵌套評論的分頁時，你們是採用預加載前 3 條子回覆的策略嗎？',
+            subReplies: [
+              { author: '陸景深', content: '是的，主列表默認攜帶點讚最高的前 2 條子回覆，點擊展開再按游標分頁拉取。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Blender 4.3 虹彩玻璃折射著色器節點分享（附薄膜干涉配置思路）',
+        board: '3D 設計與著色器',
+        author: '葉知秋',
+        authorAvatar: '葉',
+        authorRole: 'Lv.9 3D 藝術家',
+        time: '2 小時前',
+        isEssence: false,
+        likes: 134,
+        liked: false,
+        bookmarked: false,
+        tags: ['Blender', 'Shader', '3D渲染'],
+        content: '想要做出類似全息氣泡與夢幻水母的通透質感，可以使用 Principled BSDF 配合 Layer Weight（層權重）驅動 ColorRamp，在菲涅爾邊緣映射粉紅到天藍的漸變光澤。',
+        replies: []
+      },
+      {
+        id: 4,
+        title: '現代社區安全風控體系：從 RBAC 權限隔離到自動化敏感詞與異常行為識別',
+        board: '網絡安全與風控',
+        author: '顧安',
+        authorAvatar: '顧',
+        authorRole: '安全工程師',
+        time: '4 小時前',
+        isEssence: false,
+        likes: 98,
+        liked: false,
+        bookmarked: true,
+        tags: ['RBAC', '內容安全', '風控系統'],
+        content: '一個健康的論壇離不開完善的風控閉環。我們在網關層集成了請求頻率限制，並在內容發布鏈路中引入了 DFA 確定有限自動機敏感詞過濾，實現微秒級違規攔截。',
+        replies: []
+      }
+    ];
+
+    // 2. Toast 提示函數 (嚴格替代 alert)
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'from-emerald-500 to-teal-500',
+        warning: 'from-amber-500 to-orange-500',
+        error: 'from-rose-500 to-pink-600',
+        info: 'from-indigo-500 to-purple-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl text-white text-xs font-bold shadow-xl bg-gradient-to-r ${colors[type] || colors.info} flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>✨</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // 3. 渲染帖子列表
+    function renderPosts() {
+      const container = document.getElementById('posts-container');
+      let filtered = posts.filter(post => {
+        const matchBoard = currentBoard === 'all' || post.board === currentBoard;
+        const q = searchQuery.trim().toLowerCase();
+        const matchQuery = !q ||
+          post.title.toLowerCase().includes(q) ||
+          post.content.toLowerCase().includes(q) ||
+          post.author.toLowerCase().includes(q) ||
+          post.tags.some(t => t.toLowerCase().includes(q));
+        return matchBoard && matchQuery;
+      });
+
+      if (currentSort === 'hot') {
+        filtered = [...filtered].sort((a, b) => (b.likes + b.replies.length * 5) - (a.likes + a.replies.length * 5));
+      } else if (currentSort === 'essence') {
+        filtered = filtered.filter(p => p.isEssence);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-panel rounded-[26px] p-10 text-center space-y-2">
+            <p class="text-base font-extrabold text-slate-800">未找到匹配的帖子內容</p>
+            <p class="text-xs text-slate-500">請嘗試更換關鍵詞或切換至「全部板塊」瀏覽</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(post => `
+        <article class="glass-panel glass-card-hover rounded-[26px] p-5 sm:p-6 space-y-3.5">
+          <!-- 頂部作者與板塊標籤 -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-400 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+                ${post.authorAvatar}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-extrabold text-slate-900">${post.author}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-bold border border-indigo-100">${post.authorRole}</span>
+                </div>
+                <span class="text-[11px] text-slate-400">${post.time}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${post.isEssence ? `<span class="px-2.5 py-1 rounded-full bg-amber-100/90 text-amber-700 text-[11px] font-extrabold">✨ 精華</span>` : ''}
+              <span class="px-3 py-1 rounded-full bg-white/80 text-indigo-700 text-[11px] font-bold border border-white">${post.board}</span>
+            </div>
+          </div>
+
+          <!-- 標題與摘要 -->
+          <div onclick="openPostById(${post.id})" class="cursor-pointer space-y-1.5 group">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-indigo-600 transition leading-snug">
+              ${post.title}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+              ${post.content}
+            </p>
+          </div>
+
+          <!-- 話題標籤 -->
+          <div class="flex flex-wrap gap-1.5">
+            ${post.tags.map(tag => `<span onclick="handleTagClick('${tag}')" class="cursor-pointer px-2.5 py-0.5 rounded-lg bg-indigo-50/70 hover:bg-indigo-100 text-indigo-600 text-[11px] font-medium transition"># ${tag}</span>`).join('')}
+          </div>
+
+          <!-- 底部社交互動按鈕 -->
+          <div class="pt-2 border-t border-white/70 flex items-center justify-between text-xs text-slate-500">
+            <div class="flex items-center gap-3 sm:gap-4">
+              <button onclick="toggleLike(${post.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full ${post.liked ? 'bg-pink-100 text-pink-600 font-bold' : 'bg-white/65 hover:bg-white text-slate-600'} transition">
+                <span>${post.liked ? '❤️' : '🤍'}</span>
+                <span>${post.likes}</span>
+              </button>
+
+              <button onclick="openPostById(${post.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/65 hover:bg-white text-slate-600 transition">
+                <span>💬</span>
+                <span>${post.replies.length} 條回覆</span>
+              </button>
+
+              <button onclick="toggleBookmark(${post.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full ${post.bookmarked ? 'bg-amber-100 text-amber-700 font-bold' : 'bg-white/65 hover:bg-white text-slate-600'} transition">
+                <span>${post.bookmarked ? '⭐ 已收藏' : '☆ 收藏'}</span>
+              </button>
+            </div>
+
+            <button onclick="openPostById(${post.id})" class="text-indigo-600 font-bold hover:underline flex items-center gap-1">
+              <span>查看樓層</span>
+              <span>→</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // 4. 板塊篩選、排序與搜索
+    function filterByBoard(board) {
+      currentBoard = board;
+      document.querySelectorAll('.board-chip').forEach(btn => {
+        if (btn.dataset.board === board) {
+          btn.className = 'board-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'board-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white border border-white transition';
+        }
+      });
+      renderPosts();
+      scrollToSection('forum-hub');
+    }
+
+    function setSort(sortType) {
+      currentSort = sortType;
+      ['latest', 'hot', 'essence'].forEach(type => {
+        const el = document.getElementById(`sort-${type}`);
+        if (type === sortType) {
+          el.className = 'sort-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+        } else {
+          el.className = 'sort-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-indigo-600 transition';
+        }
+      });
+      renderPosts();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderPosts();
+    }
+
+    function handleTagClick(tag) {
+      const searchInput = document.getElementById('global-search-input');
+      if (searchInput) searchInput.value = tag;
+      searchQuery = tag;
+      renderPosts();
+      showToast(`已按標籤「#${tag}」篩選`, 'info');
+    }
+
+    function focusSearch() {
+      const input = document.getElementById('global-search-input');
+      if (input) {
+        input.focus();
+        showToast('請輸入關鍵詞進行全文檢索', 'info');
+      }
+    }
+
+    // 5. 社交互動邏輯 (點讚 / 收藏 / 發帖 / 樓中樓回覆)
+    function toggleLike(id) {
+      if (currentRole === 'guest') {
+        showToast('遊客僅可瀏覽，請先切換為「認證會員」進行點讚！', 'warning');
+        return;
+      }
+      const post = posts.find(p => p.id === id);
+      if (post) {
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+        renderPosts();
+        if (post.liked) showToast('點讚成功！創作者已收到互動通知', 'success');
+      }
+    }
+
+    function toggleBookmark(id) {
+      if (currentRole === 'guest') {
+        showToast('請先登入會員帳號以使用收藏夾功能', 'warning');
+        return;
+      }
+      const post = posts.find(p => p.id === id);
+      if (post) {
+        post.bookmarked = !post.bookmarked;
+        renderPosts();
+        showToast(post.bookmarked ? '已加入個人收藏列表' : '已從收藏列表移除', 'info');
+      }
+    }
+
+    function openPostModal() {
+      if (currentRole === 'guest') {
+        showToast('遊客無發帖權限，請在右上角切換為「認證會員」體驗！', 'warning');
+        return;
+      }
+      document.getElementById('post-modal').classList.remove('hidden');
+    }
+
+    function insertSnippet(snippet) {
+      const textarea = document.getElementById('new-post-content');
+      textarea.value += snippet;
+      textarea.focus();
+    }
+
+    function submitNewPost() {
+      const title = document.getElementById('new-post-title').value.trim();
+      const board = document.getElementById('new-post-board').value;
+      const content = document.getElementById('new-post-content').value.trim();
+      const tagsRaw = document.getElementById('new-post-tags').value.trim();
+
+      if (!title || !content) {
+        showToast('請完整填寫帖子標題與正文內容', 'warning');
+        return;
+      }
+
+      // 敏感詞風控檢測
+      const hitWord = sensitiveWords.find(w => title.includes(w) || content.includes(w));
+      if (hitWord) {
+        showToast(`風控攔截：內容包含敏感違規詞「${hitWord}」，請修改後再發！`, 'error');
+        return;
+      }
+
+      const tags = tagsRaw ? tagsRaw.split(/[,，]/).map(t => t.trim()).filter(Boolean) : ['原創分享'];
+      const roleMap = {
+        member: 'Lv.8 認證會員',
+        moderator: '🛡️ 板塊版主',
+        admin: '👑 超級管理員'
+      };
+
+      const newPost = {
+        id: Date.now(),
+        title,
+        board,
+        author: '雲端漫遊者',
+        authorAvatar: '云',
+        authorRole: roleMap[currentRole] || 'Lv.8 認證會員',
+        time: '剛剛',
+        isEssence: false,
+        likes: 1,
+        liked: true,
+        bookmarked: false,
+        tags,
+        content,
+        replies: []
+      };
+
+      posts.unshift(newPost);
+      document.getElementById('new-post-title').value = '';
+      document.getElementById('new-post-content').value = '';
+      document.getElementById('new-post-tags').value = '';
+      closeModal('post-modal');
+      renderPosts();
+
+      // 獎勵積分
+      addPointsAndXP(15, 30);
+      showToast('發布成功！通過 AI 風控審核，獲得 +15 幻光幣', 'success');
+    }
+
+    // 6. 帖子詳情與樓中樓系統
+    function openPostById(id) {
+      activePostId = id;
+      authorOnlyFilter = false;
+      document.getElementById('toggle-author-only-btn').classList.remove('bg-indigo-600', 'text-white');
+      renderPostDetail();
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function renderPostDetail() {
+      const post = posts.find(p => p.id === activePostId);
+      if (!post) return;
+
+      document.getElementById('detail-board').textContent = post.board;
+      document.getElementById('detail-title').textContent = post.title;
+      document.getElementById('detail-avatar').textContent = post.authorAvatar;
+      document.getElementById('detail-author').textContent = post.author;
+      document.getElementById('detail-author-role').textContent = post.authorRole;
+      document.getElementById('detail-time').textContent = `發布於 ${post.time} · 1樓 (樓主)`;
+      document.getElementById('detail-body').textContent = post.content;
+
+      const essenceBadge = document.getElementById('detail-essence-badge');
+      if (post.isEssence) essenceBadge.classList.remove('hidden');
+      else essenceBadge.classList.add('hidden');
+
+      // 版主或管理員權限顯示管理欄
+      const modBar = document.getElementById('mod-tools-bar');
+      if (currentRole === 'moderator' || currentRole === 'admin') {
+        modBar.classList.remove('hidden');
+      } else {
+        modBar.classList.add('hidden');
+      }
+
+      const displayReplies = authorOnlyFilter
+        ? post.replies.filter(r => r.author === post.author)
+        : post.replies;
+
+      document.getElementById('detail-reply-count').textContent = displayReplies.length;
+
+      const listEl = document.getElementById('detail-replies-list');
+      if (displayReplies.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">暫無符合條件的樓層回覆，快來搶沙發吧！</p>`;
+      } else {
+        listEl.innerHTML = displayReplies.map(r => `
+          <div class="p-4 rounded-2xl bg-white border border-indigo-50 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${r.author}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">${r.role}</span>
+              </div>
+              <span class="text-[11px] font-bold text-indigo-500">#${r.floor} 樓 · ${r.time}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">${r.content}</p>
+            ${r.subReplies && r.subReplies.length > 0 ? `
+              <div class="pl-3 border-l-2 border-indigo-200 space-y-1.5 pt-1">
+                ${r.subReplies.map(sr => `
+                  <div class="text-xs bg-indigo-50/50 px-3 py-1.5 rounded-xl text-slate-600">
+                    <span class="font-bold text-indigo-700">${sr.author}：</span>${sr.content}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleAuthorOnly() {
+      authorOnlyFilter = !authorOnlyFilter;
+      const btn = document.getElementById('toggle-author-only-btn');
+      if (authorOnlyFilter) {
+        btn.classList.add('bg-indigo-600', 'text-white');
+      } else {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+      }
+      renderPostDetail();
+    }
+
+    function submitReply() {
+      if (currentRole === 'guest') {
+        showToast('遊客無法發表回覆，請切換為會員角色！', 'warning');
+        return;
+      }
+      const input = document.getElementById('reply-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const hitWord = sensitiveWords.find(w => text.includes(w));
+      if (hitWord) {
+        showToast(`風控攔截：回覆包含敏感詞「${hitWord}」`, 'error');
+        return;
+      }
+
+      const post = posts.find(p => p.id === activePostId);
+      if (post) {
+        post.replies.push({
+          id: Date.now(),
+          floor: post.replies.length + 2,
+          author: '雲端漫遊者',
+          role: 'Lv.8 認證會員',
+          time: '剛剛',
+          content: text,
+          subReplies: []
+        });
+        input.value = '';
+        renderPostDetail();
+        renderPosts();
+        addPointsAndXP(5, 10);
+        showToast('樓層回覆發送成功！積分 +5', 'success');
+      }
+    }
+
+    function toggleEssenceCurrentPost() {
+      const post = posts.find(p => p.id === activePostId);
+      if (post) {
+        post.isEssence = !post.isEssence;
+        renderPostDetail();
+        renderPosts();
+        showToast(post.isEssence ? '版主操作：已設為全站精華帖' : '已取消精華標記', 'success');
+      }
+    }
+
+    function deleteCurrentPost() {
+      posts = posts.filter(p => p.id !== activePostId);
+      closeModal('detail-modal');
+      renderPosts();
+      showToast('管理員操作：違規或過期帖子已刪除', 'warning');
+    }
+
+    // 7. RBAC 角色權限切換
+    function toggleRoleMenu() {
+      document.getElementById('role-dropdown').classList.toggle('hidden');
+      document.getElementById('notif-dropdown').classList.add('hidden');
+    }
+
+    function switchRole(role) {
+      currentRole = role;
+      const roleConfig = {
+        guest: { name: '訪客瀏覽模式', badge: '👀 普通遊客 (只讀)' },
+        member: { name: '雲端漫遊者', badge: 'Lv.8 認證會員' },
+        moderator: { name: '雲端漫遊者', badge: '🛡️ 板塊版主 (Moderator)' },
+        admin: { name: '雲端漫遊者', badge: '👑 超級管理員 (Admin)' }
+      };
+      document.getElementById('current-user-name').textContent = roleConfig[role].name;
+      document.getElementById('current-role-badge').textContent = roleConfig[role].badge;
+      document.getElementById('modal-profile-name').textContent = roleConfig[role].name;
+      document.getElementById('modal-profile-role').textContent = roleConfig[role].badge;
+      document.getElementById('role-dropdown').classList.add('hidden');
+      showToast(`已切換身份為：${roleConfig[role].badge}`, 'info');
+    }
+
+    // 8. 通知與私信中心
+    function toggleNotificationDrawer() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+      document.getElementById('role-dropdown').classList.add('hidden');
+    }
+
+    function switchNotifTab(tab) {
+      const sysList = document.getElementById('notif-list-system');
+      const dmList = document.getElementById('notif-list-dm');
+      const sysBtn = document.getElementById('tab-notif-system');
+      const dmBtn = document.getElementById('tab-notif-dm');
+
+      if (tab === 'system') {
+        sysList.classList.remove('hidden');
+        dmList.classList.add('hidden');
+        sysBtn.className = 'text-xs font-bold px-3 py-1 rounded-full bg-indigo-500 text-white';
+        dmBtn.className = 'text-xs font-semibold px-3 py-1 rounded-full text-slate-600 hover:bg-white/60';
+      } else {
+        sysList.classList.add('hidden');
+        dmList.classList.remove('hidden');
+        dmBtn.className = 'text-xs font-bold px-3 py-1 rounded-full bg-indigo-500 text-white';
+        sysBtn.className = 'text-xs font-semibold px-3 py-1 rounded-full text-slate-600 hover:bg-white/60';
+      }
+    }
+
+    function markAllRead() {
+      const badge = document.getElementById('notif-badge');
+      badge.classList.add('hidden');
+      showToast('所有未讀通知已標記為已讀', 'success');
+    }
+
+    function sendQuickDM() {
+      const input = document.getElementById('quick-dm-input');
+      if (!input.value.trim()) return;
+      showToast(`私信已發送給 @蘇璃：${input.value}`, 'success');
+      input.value = '';
+    }
+
+    // 9. 激勵與簽到系統
+    function addPointsAndXP(pts, xp) {
+      const ptsEl = document.getElementById('user-points');
+      const xpEl = document.getElementById('user-xp');
+      const currentPts = parseInt(ptsEl.textContent.replace(/,/g, ''), 10) + pts;
+      const currentXP = Math.min(1000, parseInt(xpEl.textContent, 10) + xp);
+      ptsEl.textContent = currentPts.toLocaleString();
+      xpEl.textContent = currentXP;
+      document.getElementById('xp-bar').style.width = `${(currentXP / 1000) * 100}%`;
+    }
+
+    function handleDailyCheckin() {
+      if (currentRole === 'guest') {
+        showToast('請先登入會員帳號再進行每日簽到！', 'warning');
+        return;
+      }
+      if (hasCheckedIn) {
+        showToast('今日已完成簽到，明天再來領取獎勵吧！', 'info');
+        return;
+      }
+      hasCheckedIn = true;
+      addPointsAndXP(20, 40);
+      const streakEl = document.getElementById('checkin-streak');
+      streakEl.textContent = parseInt(streakEl.textContent, 10) + 1;
+      const btn = document.getElementById('checkin-btn');
+      btn.textContent = '今日已簽到 ✓';
+      btn.classList.add('opacity-75');
+      showToast('簽到成功！連續簽到 13 天，獲得 +20 幻光幣與 +40 XP', 'success');
+    }
+
+    // 10. 後台風控測試與舉報處理
+    function testRiskFilter() {
+      const val = document.getElementById('risk-test-input').value.trim();
+      const resEl = document.getElementById('risk-test-result');
+      if (!val) {
+        resEl.textContent = '請先輸入一段文本進行風控掃描。';
+        return;
+      }
+      const hit = sensitiveWords.find(w => val.includes(w));
+      if (hit) {
+        resEl.innerHTML = `<span class="text-rose-600 font-bold">⚠️ 觸發風控規則：命中所屬敏感詞庫【${hit}】，系統已自動攔截。</span>`;
+      } else {
+        resEl.innerHTML = `<span class="text-emerald-600 font-bold">✅ 內容安全檢測通過，無違規風險。</span>`;
+      }
+    }
+
+    function handleModerationAction(action) {
+      if (currentRole !== 'moderator' && currentRole !== 'admin') {
+        showToast('權限不足！請先在右上角切換為「板塊版主」或「超級管理員」', 'error');
+        return;
+      }
+      document.getElementById('report-item-box').innerHTML = `
+        <p class="text-emerald-700 font-bold text-center py-2">
+          ${action === 'ban' ? '🛡️ 已執行：違規帖刪除並禁言帳號 7 天' : '✓ 已處理：該條舉報已標記為正常內容'}
+        </p>
+      `;
+      document.getElementById('report-count').textContent = '0';
+      showToast('審核操作已記錄至系統安全日誌', 'success');
+    }
+
+    // 11. 輔助工具函數
+    function openAuthModal() {
+      document.getElementById('role-dropdown').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggle2FA(btn) {
+      const isEnabled = btn.textContent === '已開啟';
+      btn.textContent = isEnabled ? '已關閉' : '已開啟';
+      btn.className = isEnabled
+        ? 'px-3 py-1.5 rounded-full bg-slate-200 text-slate-700 font-bold'
+        : 'px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-bold';
+      showToast(isEnabled ? '已關閉雙重身份驗證' : '雙重身份驗證 (2FA) 已啟用', 'info');
+    }
+
+    function subscribeNewsletter() {
+      const email = document.getElementById('newsletter-email').value.trim();
+      if (!email || !email.includes('@')) {
+        showToast('請輸入有效的電子郵箱地址', 'warning');
+        return;
+      }
+      document.getElementById('newsletter-email').value = '';
+      showToast('訂閱成功！每週精選將發送至你的郵箱', 'success');
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // 點擊外部關閉下拉菜單
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#notif-dropdown') && !e.target.closest('button[onclick="toggleNotificationDrawer()"]')) {
+        document.getElementById('notif-dropdown').classList.add('hidden');
+      }
+      if (!e.target.closest('#role-dropdown') && !e.target.closest('button[onclick="toggleRoleMenu()"]')) {
+        document.getElementById('role-dropdown').classList.add('hidden');
+      }
+    });
+
+    // 初始化渲染
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPosts();
+    });
+  </script>
+</body>
+</html>
